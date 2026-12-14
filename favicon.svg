@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Татьяна Давыдова">
+  <rect width="64" height="64" rx="14" fill="#121110"/>
+  <rect x="3.5" y="3.5" width="57" height="57" rx="11" fill="none" stroke="#C98A63" stroke-opacity="0.42" stroke-width="1.5"/>
+  <text x="31" y="42" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="25" font-weight="500" letter-spacing="-1" fill="#F4EFEA">ТД</text>
+  <circle cx="51" cy="14" r="3" fill="#C98A63"/>
+</svg>

@@ -11,6 +11,7 @@
     city: 'Алматы',
     guests: '2-4 человека',
     upsells: new Set(),
+    studioHelp: false,
     name: '',
     comment: '',
   };
@@ -74,10 +75,11 @@
     const midLayer = $('.layer-mid');
     const nearLayer = $('.layer-near');
 
+    const alwaysVisible = header?.classList.contains('is-always-visible');
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const coarsePointer = window.matchMedia('(pointer: coarse)').matches;
 
-    let heroVisible = true;
+    let heroVisible = Boolean(hero);
     let targetPx = 0;
     let targetPy = 0;
     let curPx = 0;
@@ -85,7 +87,7 @@
     let rafId = 0;
 
     function updateHeader() {
-      if (!header) return;
+      if (!header || alwaysVisible) return;
       if (window.scrollY > 72) {
         header.classList.add('is-visible');
       } else {
@@ -142,7 +144,7 @@
       }
     }
 
-    if ('IntersectionObserver' in window && hero) {
+    if (hero && 'IntersectionObserver' in window) {
       const io = new IntersectionObserver(
         (entries) => {
           heroVisible = entries[0].isIntersecting;
@@ -162,7 +164,7 @@
       { passive: true }
     );
 
-    if (!coarsePointer && !prefersReduced && hero) {
+    if (hero && !coarsePointer && !prefersReduced) {
       hero.addEventListener(
         'mousemove',
         (e) => {
@@ -214,9 +216,13 @@
      3. PHILOSOPHY
      ========================================================= */
   function renderPhilosophy() {
-    $('#philosophy-heading').textContent = DATA.philosophy.heading;
-    $('#philosophy-lead').textContent = DATA.philosophy.lead;
+    const heading = $('#philosophy-heading');
+    const lead = $('#philosophy-lead');
     const grid = $('#pillars-grid');
+    if (!grid) return;
+
+    if (heading) heading.textContent = DATA.philosophy.heading;
+    if (lead) lead.textContent = DATA.philosophy.lead;
     grid.replaceChildren();
     for (const item of DATA.philosophy.pillars) {
       const card = el('article', 'pillar-card');
@@ -230,6 +236,7 @@
      ========================================================= */
   function renderPortfolioFilters() {
     const bar = $('#portfolio-filters');
+    if (!bar) return;
     bar.replaceChildren();
     for (const cat of DATA.categories) {
       const btn = el(
@@ -249,6 +256,7 @@
 
   function renderPortfolioGrid() {
     const grid = $('#portfolio-grid');
+    if (!grid) return;
     grid.replaceChildren();
     const list =
       activeCategory === 'all'
@@ -286,6 +294,7 @@
     if (!currentSeries) return;
     const photo = currentSeries.photos[currentSlideIdx];
     const img = $('#series-main-img');
+    if (!img) return;
     img.src = photo.src;
     img.alt = `${currentSeries.title}: ${photo.caption}`;
     $('#series-caption').textContent = `${currentSlideIdx + 1} / ${currentSeries.photos.length} · ${photo.caption}`;
@@ -310,7 +319,8 @@
 
   function openSeriesModal(seriesId) {
     const found = DATA.series.find((s) => s.id === seriesId);
-    if (!found) return;
+    const dialog = $('#series-dialog');
+    if (!found || !dialog) return;
     currentSeries = found;
     currentSlideIdx = 0;
     $('#series-dialog-category').textContent = found.categoryLabel;
@@ -318,8 +328,7 @@
     $('#series-dialog-location').textContent = found.location;
     $('#series-dialog-desc').textContent = found.description;
     updateLightboxSlide();
-    const dialog = $('#series-dialog');
-    if (dialog && typeof dialog.showModal === 'function') {
+    if (typeof dialog.showModal === 'function') {
       dialog.showModal();
     }
   }
@@ -345,7 +354,7 @@
         updateBookingPreview();
       }
       dialog.close();
-      $('#booking').scrollIntoView({ behavior: 'smooth' });
+      $('#booking')?.scrollIntoView({ behavior: 'smooth' });
     });
     dialog.addEventListener('click', (e) => {
       if (e.target === dialog) dialog.close();
@@ -361,6 +370,7 @@
      ========================================================= */
   function renderPackages() {
     const grid = $('#packages-grid');
+    if (!grid) return;
     grid.replaceChildren();
     for (const pkg of DATA.packages) {
       const card = el('article', `package-card${pkg.recommended ? ' is-recommended' : ''}`);
@@ -385,17 +395,24 @@
       btn.type = 'button';
       btn.addEventListener('click', () => {
         bookingState.packageId = pkg.id;
-        $('#booking-package').value = pkg.id;
+        const pkgSel = $('#booking-package');
+        if (pkgSel) pkgSel.value = pkg.id;
         updateBookingPreview();
-        $('#booking').scrollIntoView({ behavior: 'smooth' });
+        $('#booking')?.scrollIntoView({ behavior: 'smooth' });
       });
       card.append(ul, btn);
       grid.appendChild(card);
+    }
+
+    const policy = $('#package-policy');
+    if (policy && DATA.packagePolicy) {
+      policy.textContent = DATA.packagePolicy;
     }
   }
 
   function renderUpsells() {
     const list = $('#upsells-list');
+    if (!list) return;
     list.replaceChildren();
     for (const up of DATA.upsells) {
       const row = el('div', 'upsell-item');
@@ -435,6 +452,13 @@
   function initGiftBuilder() {
     const select = $('#gift-package');
     const recipientInput = $('#gift-recipient');
+    if (!select || !recipientInput) return;
+
+    const policyNote = $('#gift-policy-note');
+    if (policyNote && DATA.giftPolicy) {
+      policyNote.textContent = DATA.giftPolicy;
+    }
+
     const formatBtns = document.querySelectorAll('#gift-format-group .seg-btn');
 
     select.replaceChildren();
@@ -487,68 +511,65 @@
   }
 
   /* =========================================================
-     7. WORKSHOPS & MENTORSHIP
+     7. REVIEWS (CLIENT & WORKSHOP)
      ========================================================= */
-  function renderWorkshops() {
-    const grid = $('#workshops-grid');
+  function renderReviewList(containerId, items) {
+    const grid = $(containerId);
+    if (!grid || !items) return;
     grid.replaceChildren();
+    for (const r of items) {
+      const card = el('article', 'review-card');
+      const quote = el('blockquote', 'review-quote', `«${r.quote}»`);
+      const meta = el('div', 'review-meta');
+      meta.append(el('strong', '', r.author), el('span', '', r.context));
+      card.append(quote, meta);
+      grid.appendChild(card);
+    }
+  }
+
+  /* =========================================================
+     8. WORKSHOPS FULL PAGE (/workshops/)
+     ========================================================= */
+  function renderWorkshopsFullPage() {
+    const grid = $('#workshops-full-grid');
+    if (!grid) return;
+    grid.replaceChildren();
+
     for (const ws of DATA.workshops) {
-      const card = el('article', 'workshop-card');
+      const card = el('article', 'workshop-full-card');
       card.append(
         el('span', 'workshop-tag', ws.tag),
         el('h3', '', ws.title),
         el('p', 'workshop-format', ws.format),
+        el('p', 'workshop-seats', ws.seatsNote || ''),
         el('p', 'workshop-summary', ws.summary)
       );
+
+      const ul = el('ul', 'workshop-highlights');
+      for (const h of ws.highlights) {
+        ul.appendChild(el('li', '', h));
+      }
+      card.appendChild(ul);
+
       const footer = el('div', 'workshop-footer');
       footer.appendChild(el('span', 'workshop-price', ws.price));
-      const btn = el('button', 'btn btn-ghost btn-sm', 'Программа');
-      btn.type = 'button';
-      btn.addEventListener('click', () => openWorkshopModal(ws.id));
-      footer.appendChild(btn);
+      const waLink = el('a', 'btn btn-primary btn-sm', 'Записаться в WhatsApp');
+      const msg = `Татьяна, здравствуйте! Интересует обучение: ${ws.tag} («${ws.title}»). Подскажите, пожалуйста, ближайшие даты и свободные места.`;
+      waLink.href = `${WA_BASE}${encodeURIComponent(msg)}`;
+      waLink.target = '_blank';
+      waLink.rel = 'noopener noreferrer';
+      footer.appendChild(waLink);
       card.appendChild(footer);
       grid.appendChild(card);
     }
   }
 
-  function openWorkshopModal(id) {
-    const ws = DATA.workshops.find((w) => w.id === id);
-    if (!ws) return;
-    $('#workshop-dialog-tag').textContent = ws.tag;
-    $('#workshop-dialog-title').textContent = ws.title;
-    $('#workshop-dialog-format').textContent = ws.format;
-    $('#workshop-dialog-summary').textContent = ws.summary;
-    $('#workshop-dialog-price').textContent = ws.price;
-
-    const list = $('#workshop-dialog-list');
-    list.replaceChildren();
-    for (const point of ws.highlights) {
-      list.appendChild(el('li', '', point));
-    }
-
-    const msg = `Татьяна, здравствуйте! Интересует обучение: ${ws.tag} («${ws.title}»). Подскажите, пожалуйста, ближайшие даты и свободные места.`;
-    $('#workshop-dialog-wa').href = `${WA_BASE}${encodeURIComponent(msg)}`;
-
-    const dialog = $('#workshop-dialog');
-    if (dialog && typeof dialog.showModal === 'function') {
-      dialog.showModal();
-    }
-  }
-
-  function initWorkshopDialog() {
-    const dialog = $('#workshop-dialog');
-    if (!dialog) return;
-    $('#workshop-dialog-close').addEventListener('click', () => dialog.close());
-    dialog.addEventListener('click', (e) => {
-      if (e.target === dialog) dialog.close();
-    });
-  }
-
   /* =========================================================
-     8. SCHEDULE
+     9. SCHEDULE
      ========================================================= */
   function renderSchedule() {
     const grid = $('#schedule-grid');
+    if (!grid) return;
     grid.replaceChildren();
     for (const item of DATA.schedule) {
       const card = el('article', 'schedule-card');
@@ -565,7 +586,7 @@
           b.classList.toggle('is-active', b.dataset.city === bookingState.city);
         });
         updateBookingPreview();
-        $('#booking').scrollIntoView({ behavior: 'smooth' });
+        $('#booking')?.scrollIntoView({ behavior: 'smooth' });
       });
       card.appendChild(btn);
       grid.appendChild(card);
@@ -573,10 +594,11 @@
   }
 
   /* =========================================================
-     9. PREPARATION GUIDE & FAQ
+     10. PREPARATION GUIDE & FAQ (/guide/ & home link copy)
      ========================================================= */
   function renderGuideTabs() {
     const tabs = $('#guide-tabs');
+    if (!tabs) return;
     tabs.replaceChildren();
     for (const tab of DATA.guideTabs) {
       const btn = el(
@@ -598,6 +620,7 @@
 
   function renderGuidePanel() {
     const panel = $('#guide-panel');
+    if (!panel) return;
     const tab = DATA.guideTabs.find((t) => t.id === activeGuideTab) || DATA.guideTabs[0];
     panel.replaceChildren();
     panel.append(
@@ -625,6 +648,7 @@
 
   function renderFaq() {
     const list = $('#faq-list');
+    if (!list) return;
     list.replaceChildren();
     for (const item of DATA.faq) {
       const details = el('details', 'faq-item');
@@ -634,17 +658,23 @@
   }
 
   function initGuideCopyLink() {
-    $('#copy-guide-link').addEventListener('click', () => {
-      const url = `${window.location.origin}${window.location.pathname}#guide`;
+    const copyBtn = $('#copy-guide-link');
+    if (!copyBtn) return;
+    copyBtn.addEventListener('click', () => {
+      const isGuidePage = document.body.dataset.page === 'guide';
+      const url = isGuidePage
+        ? `${window.location.origin}${window.location.pathname}`
+        : new URL('guide/', window.location.href).href;
       copyText(url, 'Ссылка на гид скопирована');
     });
   }
 
   /* =========================================================
-     10. SMART BOOKING BRIEF -> WHATSAPP
+     11. SMART BOOKING BRIEF -> WHATSAPP
      ========================================================= */
   function renderBookingTypeChips() {
     const wrap = $('#booking-type-chips');
+    if (!wrap) return;
     wrap.replaceChildren();
     for (const t of DATA.shootTypes) {
       const btn = el(
@@ -664,6 +694,7 @@
 
   function renderBookingUpsellChips() {
     const wrap = $('#booking-upsell-chips');
+    if (!wrap) return;
     wrap.replaceChildren();
     for (const up of DATA.upsells) {
       const active = bookingState.upsells.has(up.id);
@@ -687,6 +718,7 @@
       `Город: ${bookingState.city}`,
       `Ориентировочно: ${bookingState.month}`,
       bookingState.guests.trim() ? `Участники: ${bookingState.guests.trim()}` : null,
+      bookingState.studioHelp ? 'Локация: нужна помощь с подбором студии / локации' : null,
       selectedUpsells.length ? `Дополнительно: ${selectedUpsells.join(', ')}` : null,
       bookingState.name.trim() ? `Меня зовут: ${bookingState.name.trim()}` : null,
       bookingState.comment.trim() ? `Пожелания: ${bookingState.comment.trim()}` : null,
@@ -696,13 +728,19 @@
   }
 
   function updateBookingPreview() {
+    const prev = $('#booking-preview-text');
+    const waSubmit = $('#booking-wa-submit');
+    if (!prev || !waSubmit) return;
     const msg = buildBookingMessage();
-    $('#booking-preview-text').textContent = msg;
-    $('#booking-wa-submit').href = `${WA_BASE}${encodeURIComponent(msg)}`;
+    prev.textContent = msg;
+    waSubmit.href = `${WA_BASE}${encodeURIComponent(msg)}`;
   }
 
   function initBookingBuilder() {
     const pkgSelect = $('#booking-package');
+    const monthSelect = $('#booking-month');
+    if (!pkgSelect || !monthSelect) return;
+
     pkgSelect.replaceChildren();
     for (const pkg of DATA.packages) {
       const opt = el('option', '', `${pkg.name} - ${pkg.price}`);
@@ -711,7 +749,6 @@
       pkgSelect.appendChild(opt);
     }
 
-    const monthSelect = $('#booking-month');
     monthSelect.replaceChildren();
     for (const m of DATA.months) {
       const opt = el('option', '', m);
@@ -731,15 +768,19 @@
       bookingState.month = e.target.value;
       updateBookingPreview();
     });
-    $('#booking-guests').addEventListener('input', (e) => {
+    $('#booking-guests')?.addEventListener('input', (e) => {
       bookingState.guests = e.target.value;
       updateBookingPreview();
     });
-    $('#booking-name').addEventListener('input', (e) => {
+    $('#booking-studio-help')?.addEventListener('change', (e) => {
+      bookingState.studioHelp = Boolean(e.target.checked);
+      updateBookingPreview();
+    });
+    $('#booking-name')?.addEventListener('input', (e) => {
       bookingState.name = e.target.value;
       updateBookingPreview();
     });
-    $('#booking-comment').addEventListener('input', (e) => {
+    $('#booking-comment')?.addEventListener('input', (e) => {
       bookingState.comment = e.target.value;
       updateBookingPreview();
     });
@@ -754,7 +795,7 @@
       });
     });
 
-    $('#booking-copy-btn').addEventListener('click', () => {
+    $('#booking-copy-btn')?.addEventListener('click', () => {
       copyText(buildBookingMessage(), 'Текст заявки скопирован');
     });
 
@@ -765,8 +806,10 @@
      BOOT
      ========================================================= */
   function init() {
-    $('#hero-tagline').textContent = DATA.hero.subtitle;
-    $('#hero-meta').textContent = DATA.hero.note;
+    const heroTagline = $('#hero-tagline');
+    const heroMeta = $('#hero-meta');
+    if (heroTagline) heroTagline.textContent = DATA.hero.subtitle;
+    if (heroMeta) heroMeta.textContent = DATA.hero.note;
 
     initHeroParallaxAndHeader();
     initMobileDrawer();
@@ -777,8 +820,9 @@
     renderPackages();
     renderUpsells();
     initGiftBuilder();
-    renderWorkshops();
-    initWorkshopDialog();
+    renderReviewList('#reviews-grid', DATA.reviews);
+    renderReviewList('#workshop-reviews-grid', DATA.workshopReviews);
+    renderWorkshopsFullPage();
     renderSchedule();
     renderGuideTabs();
     renderGuidePanel();

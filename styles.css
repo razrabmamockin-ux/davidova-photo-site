@@ -105,6 +105,43 @@ textarea {
   transform: translateY(0);
 }
 
+.site-header.is-always-visible {
+  transition: none;
+}
+
+.subpage-main {
+  padding-top: 4.6rem;
+}
+
+.subpage-hero {
+  padding-top: clamp(2.8rem, 5vw, 4.4rem);
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.back-link:hover {
+  text-decoration: underline;
+}
+
+.back-link-dark {
+  color: var(--accent-dark);
+}
+
+.subpage-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(2.3rem, 4.5vw, 3.7rem);
+  line-height: 1.04;
+}
+
 .header-inner {
   width: min(100% - 3rem, var(--container));
   margin-inline: auto;
@@ -341,6 +378,10 @@ textarea {
   pointer-events: none;
 }
 
+.hero-picture {
+  display: contents;
+}
+
 .hero-layer {
   position: absolute;
   inset: 0;
@@ -515,6 +556,12 @@ textarea {
 
 .split-head > * {
   flex: 1 1 320px;
+}
+
+.split-head > .btn,
+.split-head > .concept-badge,
+.split-head > .wa-direct-note {
+  flex: 0 0 auto;
 }
 
 .section-title {
@@ -731,11 +778,33 @@ textarea {
   max-width: max-content;
 }
 
+.concept-badge-dark {
+  background: rgba(244, 239, 234, 0.07);
+  color: var(--muted-dark);
+}
+
 .packages-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1.5rem;
-  margin-bottom: 3.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.policy-banner {
+  margin: 0 0 3rem;
+  padding: 0.95rem 1.25rem;
+  border-radius: var(--radius-sm);
+  background: rgba(26, 23, 21, 0.05);
+  border: 1px solid var(--border-light);
+  color: var(--muted-light);
+  font-size: 0.92rem;
+  text-align: center;
+}
+
+.gift-policy-note {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--muted-light);
 }
 
 .package-card {
@@ -1108,6 +1177,189 @@ textarea {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1.5rem;
+}
+
+.workshops-full-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.workshop-full-card {
+  display: flex;
+  flex-direction: column;
+  padding: 1.85rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-dark);
+}
+
+.workshop-full-card h3 {
+  margin: 0 0 0.45rem;
+  font-family: var(--font-display);
+  font-size: 1.65rem;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.workshop-seats {
+  margin: 0 0 0.8rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.workshop-highlights {
+  margin: 0 0 1.4rem;
+  padding-left: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.48rem;
+  font-size: 0.9rem;
+  color: var(--ink-light);
+  flex: 1;
+}
+
+/* =========================================================
+   REVIEWS & RESOURCES HUB & BOOKING CHECKBOX & CHECKLIST
+   ========================================================= */
+.reviews-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.reviews-grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.review-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.2rem;
+  padding: 1.75rem;
+  border-radius: var(--radius-md);
+  background: rgba(255, 252, 248, 0.03);
+  border: 1px solid var(--border-dark);
+}
+
+.review-quote {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.32rem;
+  line-height: 1.38;
+  color: var(--ink-light);
+}
+
+.review-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: 0.86rem;
+}
+
+.review-meta strong {
+  color: var(--ink-light);
+}
+
+.review-meta span {
+  color: var(--muted-dark);
+}
+
+.resources-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.resource-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 2rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-card-paper);
+  border: 1px solid var(--border-light);
+}
+
+.resource-card-dark {
+  background: #1b1917;
+  color: var(--ink-light);
+  border-color: #1b1917;
+}
+
+.resource-tag {
+  align-self: flex-start;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent-dark);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.resource-tag-accent {
+  color: var(--accent);
+}
+
+.resource-card h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  font-weight: 500;
+  line-height: 1.12;
+}
+
+.resource-card p {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--muted-light);
+  flex: 1;
+}
+
+.resource-card-dark p {
+  color: var(--muted-dark);
+}
+
+.resource-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 0.5rem;
+}
+
+.checkbox-field {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--ink-dark);
+  cursor: pointer;
+}
+
+.checkbox-field input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--ink-dark);
+  cursor: pointer;
+}
+
+.checklist-card {
+  background: var(--bg-card-paper);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: clamp(1.25rem, 3vw, 2rem);
+}
+
+.checklist-grid {
+  margin: 1rem 0 0;
+  padding-left: 1.2rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem 1.8rem;
+  color: var(--ink-dark);
+  font-size: 0.94rem;
 }
 
 .workshop-card {
@@ -1765,7 +2017,9 @@ textarea {
 @media (max-width: 1050px) {
   .pillars-grid,
   .packages-grid,
-  .workshops-grid {
+  .workshops-grid,
+  .workshops-full-grid,
+  .reviews-grid-3 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -1802,8 +2056,17 @@ textarea {
   }
 
   .faq-list,
-  .schedule-grid {
+  .schedule-grid,
+  .reviews-grid,
+  .resources-grid,
+  .checklist-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .hero-picture-near {
+    display: none;
   }
 }
 
@@ -1840,6 +2103,8 @@ textarea {
   .pillars-grid,
   .packages-grid,
   .workshops-grid,
+  .workshops-full-grid,
+  .reviews-grid-3,
   .field-row {
     grid-template-columns: 1fr;
   }
